@@ -28,6 +28,7 @@ from tt_burnin.utils import (
     generate_table,
     get_board_type,
     reset_6u_glx,
+    reset_orion_slt,
 
 )
 from tt_tools_common.utils_common.system_utils import (
@@ -57,6 +58,10 @@ def reset_all_devices(devices, reset_filename=None):
     if board_type == "tt-galaxy-wh" or board_type == "tt-galaxy-bh":
         # Perform a full galaxy reset and detect chips post reset
         reset_6u_glx()
+        return
+    if board_type == "orion-slt":
+        # Orion SLT resets go through tt-smi's luwen reset path
+        reset_orion_slt()
         return
 
     # If input is just reset board

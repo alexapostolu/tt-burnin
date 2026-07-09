@@ -5,6 +5,7 @@ import sys
 import os
 import json
 import jsons
+import subprocess
 import time
 import random
 from rich.table import Table
@@ -225,6 +226,8 @@ def get_board_type(board_id: str) -> str:
         return "p300a"
     elif upi == 0x46:
         return "p300c"
+    elif upi == 0x37:
+        return "orion-slt"
     elif upi == 0x47:
         return "tt-galaxy-bh"
     else:
@@ -290,6 +293,24 @@ def reset_6u_glx():
             CMD_LINE_COLOR.ENDC,
         )
         # Error out if chips don't initalize
+    return
+
+def reset_orion_slt():
+    """Reset Orion SLT boards using tt-smi's luwen reset path."""
+    print(
+        CMD_LINE_COLOR.PURPLE,
+        f"Resetting Orion SLT boards with tt-smi -r --use_luwen...",
+        CMD_LINE_COLOR.ENDC,
+    )
+    try:
+        subprocess.run(["tt-smi", "-r", "--use_luwen"], check=True)
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        print(
+            CMD_LINE_COLOR.RED,
+            f"Error when resetting Orion SLT boards with tt-smi!\n {e}",
+            CMD_LINE_COLOR.ENDC,
+        )
+        sys.exit(1)
     return
 
 def generate_table(devices) -> Table:
